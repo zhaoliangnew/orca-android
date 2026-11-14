@@ -623,7 +623,8 @@ module.exports = {
     ...(isMacRelease
       ? { sign: resolve(__dirname, './scripts/desktop-distribution/macos/sign-mac-app.mjs') }
       : hasInstalledMacSigningIdentity(localMacSigningIdentity)
-        ? { identity: localMacSigningIdentity }
+        ? // Skip Apple's timestamp server: one round trip per nested file makes local signing take 20+ minutes.
+          { identity: localMacSigningIdentity, timestamp: 'none' }
         : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
