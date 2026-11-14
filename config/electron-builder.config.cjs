@@ -123,6 +123,8 @@ const devChannelRepo = isHourlyChannel
 // leniu: own identity so this fork installs beside official Orca with separate user data.
 const appId = 'com.leniu.orca-android'
 const productName = 'Orca Android'
+// leniu: local builds sign with this fixed cert so macOS keeps Local Network and other TCC grants across updates.
+const localMacSigningIdentity = 'Android Dev Local Signing'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -620,7 +622,9 @@ module.exports = {
     entitlementsInherit: 'resources/build/entitlements.mac.plist',
     ...(isMacRelease
       ? { sign: resolve(__dirname, './scripts/desktop-distribution/macos/sign-mac-app.mjs') }
-      : {}),
+      : hasInstalledMacSigningIdentity(localMacSigningIdentity)
+        ? { identity: localMacSigningIdentity }
+        : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
       ...orcadTemplateMacSignIgnore,
@@ -925,8 +929,24 @@ function findInstalledMacSigningIdentity(keychainFile) {
       return releaseMatch[1]
     }
     if (!isMacRelease) {
-      return output.match(/"([^"]*Apple Development:[^"]+)"/)?.[1] ?? null
+      return (
+        output.match(/"([^"]*Apple Development:[^"]+)"/)?.[1] ??
+        (output.includes(`"${localMacSigningIdentity}"`) ? localMacSigningIdentity : null)
+      )
     }
   } catch {}
   return null
+}
+
+function hasInstalledMacSigningIdentity(name) {
+  if (process.platform !== 'darwin') {
+    return false
+  }
+  try {
+    return execFileSync('security', ['find-identity', '-v', '-p', 'codesigning'], {
+      encoding: 'utf8'
+    }).includes(`"${name}"`)
+  } catch {
+    return false
+  }
 }
