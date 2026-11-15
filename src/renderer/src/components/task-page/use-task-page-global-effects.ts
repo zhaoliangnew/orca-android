@@ -70,6 +70,10 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
         target.blur()
         return
       }
+      // leniu: an open Yunxiao detail drawer closes first; the page leaves on the next Esc.
+      if (document.querySelector('[data-yunxiao-detail]')) {
+        return
+      }
       event.preventDefault()
       closeTaskPage()
     }

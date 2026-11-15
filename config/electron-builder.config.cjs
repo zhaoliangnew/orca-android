@@ -670,14 +670,15 @@ module.exports = {
         to: 'MacOS/orca-process-footprint'
       }
     ],
+    // leniu: local builds only target Apple silicon; the CLI --arm64 flag cannot override arch listed here.
     target: [
       {
         target: 'dmg',
-        arch: ['x64', 'arm64']
+        arch: isMacRelease ? ['x64', 'arm64'] : ['arm64']
       },
       {
         target: 'zip',
-        arch: ['x64', 'arm64']
+        arch: isMacRelease ? ['x64', 'arm64'] : ['arm64']
       }
     ]
   },

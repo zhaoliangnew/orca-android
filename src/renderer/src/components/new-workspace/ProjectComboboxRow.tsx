@@ -86,6 +86,16 @@ export function ProjectOptionDetail({
   )
 }
 
+/**
+ * leniu: the folder holding a project (the customer, e.g. 2.0-榆林中能煤矿), read from its path detail.
+ * Same-name checkouts such as app_super differ only there, and a narrow row truncates it from the path.
+ */
+export function projectParentFolder(detail: string): string | null {
+  const path = (detail.split(' · ').at(-1) ?? '').replace(/ \(\+\d+ more\)$/, '')
+  const segments = path.split(/[\\/]/).filter(Boolean)
+  return segments.length >= 2 ? (segments.at(-2) ?? null) : null
+}
+
 export function ProjectOptionRow({
   option,
   nameHits,
@@ -107,6 +117,7 @@ export function ProjectOptionRow({
   onArm: () => void
   onCommit: () => void
 }): React.JSX.Element {
+  const parentFolder = ambiguous ? projectParentFolder(option.detail) : null
   return (
     <div
       role="option"
@@ -127,11 +138,18 @@ export function ProjectOptionRow({
         <ProjectOptionMark option={option} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <MatchedText
-          text={option.displayName}
-          hits={nameHits}
-          className={current ? 'font-medium' : undefined}
-        />
+        <span className="flex min-w-0 items-center gap-1.5">
+          <MatchedText
+            text={option.displayName}
+            hits={nameHits}
+            className={current ? 'font-medium' : undefined}
+          />
+          {parentFolder ? (
+            <span className="min-w-0 shrink truncate rounded bg-muted px-1.5 text-xs text-foreground/80">
+              {parentFolder}
+            </span>
+          ) : null}
+        </span>
         <ProjectOptionDetail
           detail={option.detail}
           hits={detailHits}

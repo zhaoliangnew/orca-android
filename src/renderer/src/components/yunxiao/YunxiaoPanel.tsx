@@ -20,10 +20,11 @@ import { YunxiaoWorkItemDetail } from './YunxiaoWorkItemDetail'
 import { YUNXIAO_COLUMNS, YUNXIAO_ROW_GRID, YunxiaoWorkItemRow } from './YunxiaoWorkItemRow'
 
 // 本周计划 is the page's own view: work whose plan dates touch this (Beijing) week.
-type PanelFilter = YunxiaoListFilter | 'week' | 'lastWeek'
+type PanelFilter = YunxiaoListFilter | 'week' | 'nextWeek' | 'lastWeek'
 
 const FILTERS: { id: PanelFilter; label: string }[] = [
   { id: 'week', label: '本周计划' },
+  { id: 'nextWeek', label: '下周计划' },
   { id: 'lastWeek', label: '上周计划' },
   { id: 'open', label: '未完成' },
   { id: 'done', label: '已完成' },
@@ -63,13 +64,15 @@ function Chip({
 
 const WEEK_MS = 7 * 24 * 60 * 60_000
 
-/** The plan week a filter shows (this or last, Beijing calendar), or null for status filters. */
+/** The plan week a filter shows (this, next or last, Beijing calendar), or null for status filters. */
 function weekOf(filter: PanelFilter): { start: string; end: string } | null {
   return filter === 'week'
     ? yunxiaoWeekRange()
-    : filter === 'lastWeek'
-      ? yunxiaoWeekRange(Date.now() - WEEK_MS)
-      : null
+    : filter === 'nextWeek'
+      ? yunxiaoWeekRange(Date.now() + WEEK_MS)
+      : filter === 'lastWeek'
+        ? yunxiaoWeekRange(Date.now() - WEEK_MS)
+        : null
 }
 
 function filterYunxiaoItems(
@@ -167,6 +170,35 @@ export function YunxiaoPanel() {
     currentPage * YUNXIAO_PAGE_SIZE
   )
   const linkedIds = useMemo(() => new Set(links.map((link) => link.workItemId)), [links])
+  const selectedIndex = items.findIndex((entry) => entry.id === selectedId)
+  // Stepping past a page edge follows the item onto its page.
+  const selectAt = (index: number): void => {
+    const next = items[index]
+    if (next) {
+      setSelectedId(next.id)
+      setPage(Math.floor(index / YUNXIAO_PAGE_SIZE) + 1)
+    }
+  }
+
+  useEffect(() => {
+    if (!selectedId) {
+      return
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      // Menus, popovers and dialogs above the drawer own their Esc; a focused field only blurs.
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !document.querySelector(
+          '[role="dialog"], [role="menu"], [data-slot="popover-content"], [data-slot="select-content"]'
+        )
+      ) {
+        setSelectedId(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedId])
 
   if (!status) {
     return <div className="mt-6 text-xs text-muted-foreground">加载中…</div>
@@ -189,9 +221,7 @@ export function YunxiaoPanel() {
             }}
           >
             {entry.label}
-            {entry.id === filter && (filter === 'week' || filter === 'lastWeek') ? (
-              <WeekRangeHint filter={filter} />
-            ) : null}
+            {entry.id === filter && weekOf(filter) ? <WeekRangeHint filter={filter} /> : null}
           </Chip>
         ))}
         <span className="mx-1 h-4 w-px bg-border/60" />
@@ -246,8 +276,8 @@ export function YunxiaoPanel() {
           <YunxiaoPanelMenu status={status} />
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 gap-3 overflow-hidden rounded-md border border-border/50 bg-muted/30">
-        {/* Nine columns: the table scrolls sideways when the detail pane narrows it. */}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-md border border-border/50 bg-muted/30">
+        {/* Nine columns: the table scrolls sideways when the window is narrow. */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto scrollbar-sleek">
           <div
             className={cn(
@@ -259,7 +289,15 @@ export function YunxiaoPanel() {
               <span key={column}>{column}</span>
             ))}
           </div>
-          <div className="min-h-0 w-max min-w-full flex-1 overflow-y-auto p-1 scrollbar-sleek">
+          <div
+            className="min-h-0 w-max min-w-full flex-1 overflow-y-auto p-1 scrollbar-sleek"
+            // Like Yunxiao's web page: a click on the blank list below the rows closes the drawer.
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setSelectedId(null)
+              }
+            }}
+          >
             {items.length === 0 ? (
               <div className="p-6 text-center text-xs text-muted-foreground">
                 {loading ? `正在查询 ${projects.length} 个项目…` : '没有符合条件的工作项'}
@@ -280,11 +318,22 @@ export function YunxiaoPanel() {
           <YunxiaoPagination total={items.length} page={currentPage} onPage={setPage} />
         </div>
         {selectedId ? (
-          <div className="flex w-[min(28rem,45%)] shrink-0 flex-col border-l border-border/50">
+          // Slides over the list like Yunxiao's web drawer; the list's left part stays clickable.
+          <div
+            data-yunxiao-detail
+            className="absolute inset-y-0 right-0 z-20 flex w-[75%] min-w-[min(48rem,100%)] flex-col border-l border-border/60 bg-background shadow-[-12px_0_32px_rgba(0,0,0,0.28)] animate-in slide-in-from-right-8 fade-in-0 duration-150"
+          >
             <YunxiaoWorkItemDetail
               // A change made from the list (status, dates) re-reads the detail.
               key={`${selectedId}:${allItems.find((entry) => entry.id === selectedId)?.updatedAt ?? 0}`}
               workItemId={selectedId}
+              onClose={() => setSelectedId(null)}
+              onPrev={selectedIndex > 0 ? () => selectAt(selectedIndex - 1) : undefined}
+              onNext={
+                selectedIndex !== -1 && selectedIndex < items.length - 1
+                  ? () => selectAt(selectedIndex + 1)
+                  : undefined
+              }
               onChanged={(changed) => {
                 if (changed) {
                   patchItem(changed)

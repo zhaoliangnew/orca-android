@@ -43,6 +43,33 @@ function nameScore(name: string, hits: readonly number[]): number {
   return base - name.length * 0.4
 }
 
+/**
+ * leniu: space-separated words each match the name or the path, so `榆林 super` picks one customer's
+ * app_super out of many same-name checkouts. Every word must hit; a name hit scores above a path hit.
+ */
+function multiWordMatch(
+  option: NewWorkspaceProjectOption,
+  words: readonly string[]
+): { score: number; nameHits: number[]; detailHits: number[] } | null {
+  const nameHits = new Set<number>()
+  const detailHits = new Set<number>()
+  let score = 0
+  for (const word of words) {
+    const inName = substringHits(option.displayName, word)
+    const inDetail = substringHits(option.detail, word)
+    if (!inName && !inDetail) {
+      return null
+    }
+    const target = inName ? nameHits : detailHits
+    for (const hit of inName ?? inDetail ?? []) {
+      target.add(hit)
+    }
+    score += inName ? 300 : 200
+  }
+  const sorted = (hits: Set<number>): number[] => [...hits].sort((a, b) => a - b)
+  return { score, nameHits: sorted(nameHits), detailHits: sorted(detailHits) }
+}
+
 /** Rank matches with most-recent-first IDs breaking ties and ordering empty queries. */
 export function rankProjectOptions(
   options: readonly NewWorkspaceProjectOption[],
@@ -53,12 +80,20 @@ export function rankProjectOptions(
     return []
   }
   const query = rawQuery.trim().toLowerCase()
+  const words = query.split(/\s+/).filter(Boolean)
   const scored: ScoredProjectOption[] = []
   for (const option of options) {
     const recentAt = recentIds.indexOf(option.id)
     const recency = recentAt === -1 ? 0 : 32 - recentAt * 4
     if (query.length === 0) {
       scored.push({ option, score: recency, nameHits: [], detailHits: [] })
+      continue
+    }
+    if (words.length > 1) {
+      const match = multiWordMatch(option, words)
+      if (match) {
+        scored.push({ option, ...match, score: match.score + recency })
+      }
       continue
     }
     const nameHits = nameHitsFor(option.displayName, query)

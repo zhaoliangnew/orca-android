@@ -234,7 +234,8 @@ export default function ProjectCombobox({
           sideOffset={4}
           // Use an opaque nonfading surface so dialog fields cannot show through during animation; match the primitive’s arbitrary background specificity.
           className={cn(
-            'flex w-[var(--radix-popover-trigger-width)] min-w-[17rem] flex-col p-0',
+            // leniu: wider than the field so customer folders in long paths stay readable.
+            'flex w-[max(var(--radix-popover-trigger-width),30rem)] max-w-[90vw] flex-col p-0',
             COMBOBOX_POPOVER_SURFACE
           )}
           // Keep focus in the search anchor; automatic open/close focus would move it away.
@@ -263,7 +264,7 @@ export default function ProjectCombobox({
             <div
               ref={setListNode}
               role="presentation"
-              className="max-h-72 min-h-0 flex-1 overflow-y-auto p-1 scrollbar-sleek"
+              className="max-h-[min(28rem,60vh)] min-h-0 flex-1 overflow-y-auto p-1 scrollbar-sleek"
             >
               {matches.length === 0 ? (
                 // Match row height so empty results stay visually neutral.

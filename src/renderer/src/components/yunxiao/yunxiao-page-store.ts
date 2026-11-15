@@ -60,7 +60,8 @@ let rescanning = false
 const initialCache = readCache()
 
 export const useYunxiaoPage = create<YunxiaoPageState>((set, get) => ({
-  open: false,
+  // Yunxiao is the team's tracker, so the tasks page opens on it; GitHub and others stay one click away.
+  open: true,
   status: null,
   links: [],
   items: initialCache.items,
