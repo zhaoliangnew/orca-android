@@ -50,6 +50,7 @@ import {
 } from './header-event-guards'
 import { getWorktreeOptionId } from './option-dom'
 import type { SectionHeaderRowContext } from './section-header-row-context'
+import { RepoProductAlias } from './RepoProductAlias'
 import type { Translate } from '@/i18n/use-translate'
 
 // The folder-scan project group whose parent path is gone can't create new workspaces.
@@ -336,6 +337,7 @@ export function renderWorktreeSectionHeaderRow(
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
                 <div className="min-w-0 truncate text-[13px] font-semibold leading-4">{label}</div>
+                {row.repo ? <RepoProductAlias path={row.repo.path} /> : null}
                 {folderBackedProjectGroup ? (
                   <ProjectGroupOverviewButton projectGroup={folderBackedProjectGroup} />
                 ) : null}

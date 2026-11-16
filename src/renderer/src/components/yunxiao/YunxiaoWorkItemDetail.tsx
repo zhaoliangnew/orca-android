@@ -24,6 +24,7 @@ import { YunxiaoSubmitTestDialog } from './YunxiaoSubmitTestDialog'
 import { yunxiaoDescriptionText } from './yunxiao-description'
 import { YunxiaoBaseFields } from './YunxiaoBaseFields'
 import { YunxiaoEffortSection } from './YunxiaoEffortSection'
+import { ProjectPickerDialog } from '../project-overview/ProjectPickerDialog'
 
 function formatFullTime(ms: number): string {
   const date = new Date(ms)
@@ -65,6 +66,7 @@ export function YunxiaoWorkItemDetail({
   const [comment, setComment] = useState('')
   const [busy, setBusy] = useState(false)
   const [submitTestOpen, setSubmitTestOpen] = useState(false)
+  const [pickProjectOpen, setPickProjectOpen] = useState(false)
   const openModal = useAppStore((s) => s.openModal)
 
   const load = useCallback(async () => {
@@ -176,16 +178,8 @@ export function YunxiaoWorkItemDetail({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() =>
-                  openModal('new-workspace-composer', {
-                    prefilledName: `${item.serialNumber}-${item.subject}`.slice(0, 60),
-                    recovery: {
-                      note: `${item.serialNumber} ${item.subject}\n${item.url}`,
-                      agent: null
-                    },
-                    telemetrySource: 'unknown'
-                  })
-                }
+                // Pick the project the overview way first; the composer then opens with it chosen.
+                onClick={() => setPickProjectOpen(true)}
               >
                 <FolderPlus className="size-3.5" />
                 开工作区
@@ -264,6 +258,19 @@ export function YunxiaoWorkItemDetail({
           />
         </div>
       </div>
+      <ProjectPickerDialog
+        open={pickProjectOpen}
+        onOpenChange={setPickProjectOpen}
+        title={`选择工程 · ${item.serialNumber} ${item.subject}`}
+        onPick={(repoId) =>
+          openModal('new-workspace-composer', {
+            initialRepoId: repoId,
+            prefilledName: `${item.serialNumber}-${item.subject}`.slice(0, 60),
+            recovery: { note: `${item.serialNumber} ${item.subject}\n${item.url}`, agent: null },
+            telemetrySource: 'unknown'
+          })
+        }
+      />
       <YunxiaoSubmitTestDialog
         open={submitTestOpen}
         onOpenChange={setSubmitTestOpen}

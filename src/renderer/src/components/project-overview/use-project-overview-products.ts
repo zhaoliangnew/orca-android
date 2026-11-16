@@ -14,6 +14,7 @@ export type OverviewCheckout = {
 }
 
 export type OverviewProduct = {
+  repoId: string
   /** Path relative to the group folder; unique even when customers share product folder names. */
   name: string
   /** Repo folder name (app_bind); aliases are keyed by it. */
@@ -79,6 +80,7 @@ export function useProjectOverviewProducts(group: ProjectGroup): OverviewProduct
           .sort((a, b) => Number(b.isMain) - Number(a.isMain) || a.label.localeCompare(b.label))
         const visits = checkouts.map((checkout) => checkout.visitedAt ?? 0)
         return {
+          repoId: repo.id,
           name,
           folder,
           scope,

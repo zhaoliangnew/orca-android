@@ -8,6 +8,7 @@ import { getWorktreeStatusLabel, type WorktreeStatus } from '@/lib/worktree-stat
 import { jumpToWorktreeFromSidebar } from '@/lib/workspace/activation/worktree-jump-navigation'
 import { selectWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
 import { buildRecentSwitchRows, type RecentSwitchRow } from './recent-switch-rows'
+import { useCurrentRowGitStatus } from './use-current-row-git-status'
 import { NativeChatQuickPromptsMenu } from '../quick-prompts/NativeChatQuickPromptsMenu'
 import { useComposerAgent } from '../controls/NativeChatComposerLeniuTools'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
@@ -82,10 +83,12 @@ const ROW_CLASS = 'h-6 shrink-0 rounded-md px-2 text-left text-xs text-chat-fore
 // The current row hosts the 快捷指令 menu, so it is a plain container rather than a button.
 function CurrentRow({ row }: { row: RecentSwitchRow }) {
   const [agentRef, agent] = useComposerAgent()
-  const status = useAppStore(
-    (state) =>
-      selectWorktreeActivityStatuses(state, [row.worktree.id]).get(row.worktree.id) ?? 'inactive'
-  )
+  const { changed, huge } = useCurrentRowGitStatus(row.worktree)
+  const openSourceControl = (): void => {
+    const state = useAppStore.getState()
+    state.setRightSidebarTab('source-control')
+    state.setRightSidebarOpen(true)
+  }
   return (
     <div className={cn(ROW_GRID, ROW_CLASS, 'text-foreground')}>
       <span ref={agentRef} hidden />
@@ -94,11 +97,19 @@ function CurrentRow({ row }: { row: RecentSwitchRow }) {
         currentLabel={agent ? formatAgentTypeLabel(agent) : undefined}
         trailing={
           <span className="flex items-center justify-end gap-2">
-            {/* As Android Dev: the current workspace's state (进行中) before 快捷指令. */}
-            {STATUS_CLASS[status] ? (
-              <span className={cn('whitespace-nowrap', STATUS_CLASS[status])}>
-                {getWorktreeStatusLabel(status)}
-              </span>
+            {/* leniu: the current workspace's changed files before 快捷指令; click opens 源代码管理. */}
+            {changed !== null ? (
+              <button
+                type="button"
+                title="打开源代码管理"
+                onClick={openSourceControl}
+                className={cn(
+                  'whitespace-nowrap rounded px-1 hover:bg-accent',
+                  changed > 0 ? 'text-amber-500' : 'text-muted-foreground'
+                )}
+              >
+                {changed > 0 ? `${changed}${huge ? '+' : ''} 个文件改动` : '无改动'}
+              </button>
             ) : null}
             <NativeChatQuickPromptsMenu />
           </span>

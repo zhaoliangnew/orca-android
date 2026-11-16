@@ -95,6 +95,7 @@ function ProjectAndHostPreview({
         projectOptions={projects}
         selectedProjectId={project}
         onProjectChange={setProject}
+        onRepoChange={setProject}
         projectDescriptionId="fixture-project-description"
         onAddProject={() => {}}
         focusNameInput={() => {}}

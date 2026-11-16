@@ -1,8 +1,9 @@
-import React from 'react'
-import { FolderPlus, LoaderCircle, PlugZap } from 'lucide-react'
+import React, { useState } from 'react'
+import { FolderPlus, LayoutGrid, LoaderCircle, PlugZap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import ProjectCombobox from '@/components/new-workspace/ProjectCombobox'
+import { ProjectPickerDialog } from '@/components/project-overview/ProjectPickerDialog'
 import RunTargetCombobox from '@/components/new-workspace/RunTargetCombobox'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/utils'
@@ -19,6 +20,7 @@ type NewWorkspaceComposerProjectSectionProps = Pick<
   | 'projectOptions'
   | 'selectedProjectId'
   | 'onProjectChange'
+  | 'onRepoChange'
   | 'projectError'
   | 'showAddProjectButton'
   | 'projectLabel'
@@ -56,6 +58,7 @@ export function NewWorkspaceComposerProjectSection({
   projectOptions = EMPTY_PROJECT_OPTIONS,
   selectedProjectId = null,
   onProjectChange,
+  onRepoChange,
   projectError,
   showAddProjectButton = true,
   projectLabel,
@@ -86,6 +89,7 @@ export function NewWorkspaceComposerProjectSection({
   selectedProjectName
 }: NewWorkspaceComposerProjectSectionProps): React.JSX.Element {
   const t = useTranslate()
+  const [pickerOpen, setPickerOpen] = useState(false)
   return (
     <fieldset disabled={disabled} className="space-y-1">
       <div className={cn('grid gap-3', shouldShowRunTargetPicker && 'grid-cols-2')}>
@@ -94,6 +98,24 @@ export function NewWorkspaceComposerProjectSection({
             <label className="text-xs font-medium text-muted-foreground">
               {projectLabel ?? t('auto.components.NewWorkspaceComposerCard.969a8bff66', 'Project')}
             </label>
+            {/* leniu: pick by folder tabs and Chinese names, like the workspace overview. */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setPickerOpen(true)}
+                  className="ml-auto size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                  aria-label="按总览选择工程"
+                >
+                  <LayoutGrid className="size-3" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={6}>
+                按总览选择工程
+              </TooltipContent>
+            </Tooltip>
             {showAddProjectButton ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -214,6 +236,14 @@ export function NewWorkspaceComposerProjectSection({
           </Button>
         </div>
       ) : null}
+      <ProjectPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onPick={(repoId) => {
+          onRepoChange(repoId)
+          focusNameInput()
+        }}
+      />
     </fieldset>
   )
 }
