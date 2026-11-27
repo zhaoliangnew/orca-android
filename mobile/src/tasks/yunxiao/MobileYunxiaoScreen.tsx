@@ -153,12 +153,12 @@ export function MobileYunxiaoScreen({ hostId }: { hostId: string }) {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <Row item={item} onPress={() => setSelected(item.id)} />}
         ListEmptyComponent={
-          error ? null : (
+          error ? undefined : (
             <Text style={styles.message}>{loading ? '正在从电脑读取云效…' : '没有工作项'}</Text>
           )
         }
         ListFooterComponent={
-          shown.length > 0 ? <Text style={styles.footer}>共 {shown.length} 条</Text> : null
+          shown.length > 0 ? <Text style={styles.footer}>共 {shown.length} 条</Text> : undefined
         }
         contentContainerStyle={styles.list}
         style={{ backgroundColor: colors.bgBase }}

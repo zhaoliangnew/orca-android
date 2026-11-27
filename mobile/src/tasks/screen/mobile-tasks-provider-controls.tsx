@@ -8,7 +8,7 @@ import { renderMobileTasksGitHubViewControls } from './mobile-tasks-github-view-
 import { renderMobileTasksLinearViewControls } from '../providers/linear/mobile-tasks-linear-view-controls'
 import { renderMobileTasksJiraViewControls } from '../providers/jira/mobile-tasks-jira-view-controls'
 import { mobileTasksFilterCount } from './mobile-tasks-filter-sheet'
-import { setMobileYunxiaoOpen } from './yunxiao/mobile-yunxiao-mode'
+import { setMobileYunxiaoOpen } from '../yunxiao/mobile-yunxiao-mode'
 
 // leniu: 云效 opens its own list; it is not one of the desktop's task providers.
 const yunxiaoChip = (

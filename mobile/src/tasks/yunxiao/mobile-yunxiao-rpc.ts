@@ -1,4 +1,4 @@
-import type { RpcClient } from '../mobile-tasks-dependencies'
+import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type {
   YunxiaoComment,
   YunxiaoConnectionStatus,
