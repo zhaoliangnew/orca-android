@@ -28,7 +28,6 @@ const FILTERS: { id: PanelFilter; label: string }[] = [
   { id: 'nextWeek', label: '下周计划' },
   { id: 'lastWeek', label: '上周计划' },
   { id: 'pending', label: '待处理任务' },
-  { id: 'open', label: '未完成' },
   { id: 'done', label: '已完成' },
   { id: 'all', label: '全部' }
 ]
