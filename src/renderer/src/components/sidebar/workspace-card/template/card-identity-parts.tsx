@@ -51,7 +51,10 @@ function CardTitle({
   return (
     <>
       {kindTag}
-      <WorktreeHostNameTag label={hostName} />
+      <WorktreeHostNameTag
+        label={hostName}
+        disconnected={Boolean(card.runtimeHostLabel) && card.isRuntimeDisconnected}
+      />
       <WorktreeTitleInlineRename
         displayName={card.visibleCardTitle}
         disabled={card.isDeleting || affiliateListMode}

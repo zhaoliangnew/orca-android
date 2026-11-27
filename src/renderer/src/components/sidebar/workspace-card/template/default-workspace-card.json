@@ -57,20 +57,16 @@
                   "when": "vars.pinnedRepo || vars.inlineRepo",
                   "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
-                {
-                  "el": "SshControl",
-                  "when": "host.kind == 'ssh'",
-                  "props": { "iconOnly": "=!vars.classic" }
-                },
-                {
-                  "el": "RuntimeHostMark",
-                  "when": "host.kind == 'runtime' && place.lineHostLabel == null"
-                },
                 { "el": "LineAgents", "when": "place.compactLine" },
                 { "el": "LineAgentMore", "when": "place.compactLine" },
                 {
                   "el": "Title",
                   "props": { "dimWhenRead": "=vars.newStyle", "tooltip": "=!vars.hoverDetails" }
+                },
+                {
+                  "el": "SshControl",
+                  "when": "host.kind == 'ssh'",
+                  "props": { "iconOnly": "=!vars.classic" }
                 },
                 {
                   "el": "RenameError",
