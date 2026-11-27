@@ -234,7 +234,8 @@ export function YunxiaoPanel() {
             }}
           >
             {entry.label}
-            {entry.id === filter && weekOf(filter) ? <WeekRangeHint filter={filter} /> : null}
+            {/* Every week chip keeps its dates so selecting one never changes widths. */}
+            <WeekRangeHint filter={entry.id} />
           </Chip>
         ))}
         <span className="mx-1 h-4 w-px bg-border/60" />
