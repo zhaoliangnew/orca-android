@@ -24,9 +24,9 @@ import { YUNXIAO_COLUMNS, YUNXIAO_ROW_GRID, YunxiaoWorkItemRow } from './Yunxiao
 type PanelFilter = YunxiaoListFilter | 'week' | 'nextWeek' | 'lastWeek' | 'pending'
 
 const FILTERS: { id: PanelFilter; label: string }[] = [
+  { id: 'lastWeek', label: '上周计划' },
   { id: 'week', label: '本周计划' },
   { id: 'nextWeek', label: '下周计划' },
-  { id: 'lastWeek', label: '上周计划' },
   { id: 'pending', label: '待处理任务' },
   { id: 'done', label: '已完成' },
   { id: 'all', label: '全部' }
