@@ -4,7 +4,8 @@ import { useTranslate } from '@/i18n/use-translate'
 export function WorktreeKindTag({ isMain }: { isMain: boolean }) {
   const t = useTranslate()
   return (
-    <span className="shrink-0 rounded bg-foreground/10 px-1 text-[10px] leading-4 text-muted-foreground">
+    // Fixed width so 主目录 and tree start the titles and host tags at the same column.
+    <span className="inline-flex w-10 shrink-0 justify-center rounded bg-foreground/10 text-[10px] leading-4 text-muted-foreground">
       {isMain ? t('projectOverview.main', 'Main') : 'tree'}
     </span>
   )
