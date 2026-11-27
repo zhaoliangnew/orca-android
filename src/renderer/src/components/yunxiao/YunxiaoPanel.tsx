@@ -20,12 +20,14 @@ import { YunxiaoWorkItemDetail } from './YunxiaoWorkItemDetail'
 import { YUNXIAO_COLUMNS, YUNXIAO_ROW_GRID, YunxiaoWorkItemRow } from './YunxiaoWorkItemRow'
 
 // 本周计划 is the page's own view: work whose plan dates touch this (Beijing) week.
-type PanelFilter = YunxiaoListFilter | 'week' | 'nextWeek' | 'lastWeek'
+// 待处理任务: everything still 待处理/处理中, like the web view 所有人待处理任务 (确认阶段 + 处理阶段).
+type PanelFilter = YunxiaoListFilter | 'week' | 'nextWeek' | 'lastWeek' | 'pending'
 
 const FILTERS: { id: PanelFilter; label: string }[] = [
   { id: 'week', label: '本周计划' },
   { id: 'nextWeek', label: '下周计划' },
   { id: 'lastWeek', label: '上周计划' },
+  { id: 'pending', label: '待处理任务' },
   { id: 'open', label: '未完成' },
   { id: 'done', label: '已完成' },
   { id: 'all', label: '全部' }
@@ -63,6 +65,8 @@ function Chip({
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60_000
+// Yunxiao stages 1 (待处理/确认阶段) and 2 (处理中/处理阶段): work nobody has finished yet.
+const ACTIVE_STAGES = new Set(['1', '2'])
 
 /** The plan week a filter shows (this, next or last, Beijing calendar), or null for status filters. */
 function weekOf(filter: PanelFilter): { start: string; end: string } | null {
@@ -90,13 +94,23 @@ function filterYunxiaoItems(
     (item) =>
       (week
         ? isPlannedInWeek(item, week)
-        : options.filter === 'all' || isYunxiaoDone(item) === (options.filter === 'done')) &&
+        : options.filter === 'pending'
+          ? ACTIVE_STAGES.has(item.statusStage)
+          : options.filter === 'all' || isYunxiaoDone(item) === (options.filter === 'done')) &&
       (options.category === 'any' || item.category === options.category) &&
       (!options.projectId || item.space.id === options.projectId) &&
       (!keyword ||
         item.subject.toLowerCase().includes(keyword) ||
         item.serialNumber.toLowerCase().includes(keyword))
   )
+  // As on the web view: unscheduled first, then by 计划完成时间 ascending.
+  if (options.filter === 'pending') {
+    return matches.sort((a, b) =>
+      !a.dueAt || !b.dueAt
+        ? Number(Boolean(a.dueAt)) - Number(Boolean(b.dueAt))
+        : a.dueAt.localeCompare(b.dueAt)
+    )
+  }
   // The week reads as a schedule: earliest due first, undone before done on the same day.
   return week
     ? matches.sort(
