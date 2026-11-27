@@ -4,6 +4,8 @@ public enum TrustedOrcaApplication {
         // Why: `pnpm dev` launches as `com.stablyai.orca.dev` and per-worktree wrapper apps use
         // `com.stablyai.orca.dev.<name>`; the sidecar peer check must authorize both (#26498).
         bundleId == "com.stablyai.orca" ||
+            // Leniu fork: packaged app id is `com.leniu.orca-android` (config/electron-builder.config.cjs).
+            bundleId == "com.leniu.orca-android" ||
             bundleId == "com.stablyai.orca.dev" ||
             bundleId.hasPrefix("com.stablyai.orca.dev.") ||
             bundleId == "com.github.Electron"

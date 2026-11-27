@@ -6,7 +6,8 @@ export function RepoProductAlias({ path }: { path: string }) {
   const aliases = useAppStore((s) => s.settings?.productAliases)
   const alias = productAlias(productFolderName(path), aliases)
   return alias ? (
-    <span className="min-w-0 shrink truncate text-[11px] font-normal leading-4 text-muted-foreground">
+    // Same tag look as 主目录/tree on the workspace rows.
+    <span className="min-w-0 shrink truncate rounded bg-foreground/10 px-1 text-[11px] font-normal leading-4 text-muted-foreground">
       {alias}
     </span>
   ) : null
