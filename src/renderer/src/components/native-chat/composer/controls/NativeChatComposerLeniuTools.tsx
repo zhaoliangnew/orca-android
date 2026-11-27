@@ -4,10 +4,10 @@ import './leniu-composer-tools.css'
 import { ChartColumn, History, SquarePen } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
-import { launchAgentInNewTab } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
-import { newAgentLaunchRequestId } from '@/lib/agent-session/launch/routing/agent-launch-request-id'
-import { captureAgentTabLaunchContext } from '@/components/agent-tab-launch-context'
+import { cn } from '@/lib/class-names'
+import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
+import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { NativeChatUsagePopup } from './NativeChatUsagePopup'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
@@ -178,8 +178,8 @@ export function NativeChatComposerLeniuTools({
           className={TOOL_TEXT}
           onClick={() => {
             const { groupId, focusIntent } = captureAgentTabLaunchContext(worktreeId)
-            launchAgentInNewTab({
-              requestId: newAgentLaunchRequestId(),
+            launchAgentInNewTabWithOutcome({
+              requestId: createNonSecureContextUuid(),
               focusIntent,
               agent,
               worktreeId,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { yunxiaoClient } from '@/runtime/yunxiao/runtime-yunxiao-client'
 import {
   yunxiaoCategoryLabel,

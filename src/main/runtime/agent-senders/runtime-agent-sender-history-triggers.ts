@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { projectionMutationTriggers } from '../orchestration/db/projection-mutation-triggers'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import { tolerant } from './agent-sender-row-decoding'
 
@@ -20,8 +21,8 @@ const HISTORY_TRIGGERS = [
     columns:
       'owner_dispatch_id, origin_dispatch_id, pane_key, terminal_handle, prior_owner_dispatch_ids, ownership_state, release_state, retained_reason, process_incarnation, host_scope',
     panes: ['pane_key'],
-    dispatches: ['owner_dispatch_id', 'origin_dispatch_id'],
-    priors: true
+    // Former owners enter the graph through pane slices, which invalidate both sets of aliases.
+    dispatches: ['owner_dispatch_id', 'origin_dispatch_id']
   },
   {
     table: 'worker_dispatches',
@@ -40,12 +41,7 @@ const HISTORY_TRIGGERS = [
 function markDirty(row: 'NEW' | 'OLD', trigger: (typeof HISTORY_TRIGGERS)[number]): string {
   const keys = [
     ...trigger.panes.map((column) => `SELECT 'pane' AS kind, ${row}.${column} AS key`),
-    ...trigger.dispatches.map((column) => `SELECT 'dispatch' AS kind, ${row}.${column} AS key`),
-    ...('priors' in trigger
-      ? [
-          `SELECT 'dispatch', value FROM json_each(CASE WHEN json_valid(${row}.prior_owner_dispatch_ids) THEN ${row}.prior_owner_dispatch_ids ELSE '[]' END)`
-        ]
-      : [])
+    ...trigger.dispatches.map((column) => `SELECT 'dispatch' AS kind, ${row}.${column} AS key`)
   ]
   return `INSERT OR IGNORE INTO temp.agent_sender_dirty (kind, key)
   SELECT kind, key FROM (${keys.join(' UNION ALL ')}) AS changed WHERE key IS NOT NULL AND EXISTS (
@@ -65,26 +61,15 @@ CREATE TEMP TABLE IF NOT EXISTS agent_sender_tracked (
   kind TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (kind, key)) WITHOUT ROWID;
 CREATE TEMP TABLE IF NOT EXISTS agent_sender_dirty (
   kind TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (kind, key)) WITHOUT ROWID;
-${HISTORY_TRIGGERS.flatMap((trigger) => {
-  const events: { name: string; event: string; marks: string[] }[] = [
-    { name: 'insert', event: 'AFTER INSERT', marks: [markDirty('NEW', trigger)] },
-    { name: 'delete', event: 'AFTER DELETE', marks: [markDirty('OLD', trigger)] },
-    {
-      name: 'update',
-      event: `AFTER UPDATE OF ${trigger.columns}`,
-      marks: [markDirty('OLD', trigger), markDirty('NEW', trigger)]
-    }
-  ]
-  return events.map(
-    ({
-      name,
-      event,
-      marks
-    }) => `CREATE TEMP TRIGGER IF NOT EXISTS agent_sender_${trigger.table}_${name}
-${event} ON main.${trigger.table}
-BEGIN UPDATE temp.agent_sender_generation SET history = history + 1; ${marks.join(' ')} END;`
-  )
-}).join('\n')}
+${projectionMutationTriggers(
+  'agent_sender',
+  HISTORY_TRIGGERS.map((trigger) => ({
+    table: trigger.table,
+    columns: trigger.columns,
+    mark: (row) => markDirty(row, trigger)
+  })),
+  'UPDATE temp.agent_sender_generation SET history = history + 1;'
+)}
 ${['insert', 'delete', 'update']
   .map(
     (name) => `CREATE TEMP TRIGGER IF NOT EXISTS agent_sender_federated_dispatches_${name}

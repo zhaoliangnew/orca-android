@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { yunxiaoDateIso } from '../../../../shared/yunxiao/yunxiao-date'
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']

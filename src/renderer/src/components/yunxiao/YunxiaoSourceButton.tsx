@@ -1,5 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useYunxiaoPage } from './yunxiao-page-store'
 
 /** leniu: the tasks page's 云效 source button, beside GitHub/GitLab/Linear/Jira. */

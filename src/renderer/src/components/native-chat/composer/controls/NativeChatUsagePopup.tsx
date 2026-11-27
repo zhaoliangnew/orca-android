@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store'
-import { useResetCountdownClock } from '@/hooks/useResetCountdownClock'
-import { clampUsedPercent } from '@/components/status-bar/tooltip'
-import type { RateLimitWindow } from '../../../../../../shared/rate-limit-types'
+import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
+import { clampUsedPercent } from '../../../../../../shared/agent-usage/display/usage-percentage-display'
+import type { RateLimitWindow } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 const DAY_MS = 86_400_000
 

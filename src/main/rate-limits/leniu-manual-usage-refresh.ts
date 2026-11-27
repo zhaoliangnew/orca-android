@@ -1,4 +1,4 @@
-import type { RateLimitState } from '../../shared/rate-limit-types'
+import type { RateLimitState } from '../../shared/agent-usage/rate-limits/rate-limit-types'
 
 // leniu: usage refreshes only from the status bar refresh button; every automatic fetch path checks this.
 export const LENIU_MANUAL_USAGE_REFRESH_ONLY = true

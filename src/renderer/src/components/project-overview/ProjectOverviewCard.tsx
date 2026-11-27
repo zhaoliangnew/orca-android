@@ -2,7 +2,7 @@ import { useState, type DragEvent } from 'react'
 import { Pencil } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { formatOverviewVisit } from './project-overview-layout'
 import type { OverviewCheckout, OverviewProduct } from './use-project-overview-products'
 

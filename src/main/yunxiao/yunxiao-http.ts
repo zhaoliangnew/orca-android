@@ -20,7 +20,7 @@ export async function yunxiaoFetch<T>(
   path: string,
   init: { method?: string; body?: unknown; token?: string } = {}
 ): Promise<YunxiaoResponse<T>> {
-  const token = init.token ?? readYunxiaoToken()
+  const token = init.token ?? (await readYunxiaoToken())
   if (!token) {
     throw new YunxiaoApiError('云效未连接，请先在云效页面填写个人访问令牌。', 401)
   }

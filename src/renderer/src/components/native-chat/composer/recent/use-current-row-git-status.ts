@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { refreshGitStatusForWorktree } from '@/components/right-sidebar/source-control/sync/git-status-refresh'
-import { isMacAppDataPath } from '@/lib/passive-macos-app-data-access'
-import { isWindowVisible } from '@/lib/window-visibility-interval'
-import { resolveWorktreeGitCopyNow } from '@/lib/worktree-git-copy'
+import { isMacAppDataPath } from '@/app-shell/platform/passive-macos-app-data-access'
+import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
+import { resolveWorktreeGitCopyNow } from '@/lib/workspace/ownership/worktree-git-copy'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 
 const REFRESH_MS = 10_000

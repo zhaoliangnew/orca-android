@@ -1,4 +1,4 @@
-import type { ProjectGroup } from '../project-group-types'
+import type { ProjectGroup } from '../project/groups/project-group-types'
 
 /** leniu: the folder name a project or group lives in, used by the "folder" project order. */
 export function folderOrderName(path: string | null | undefined, fallback = ''): string {

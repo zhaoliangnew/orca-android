@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { HoverCard, HoverCardContent } from '@/components/ui/hover-card'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import type { QuickPrompt } from '../../../../../../shared/leniu-workspace-settings'
 import { DEFAULT_QUICK_PROMPTS, groupQuickPrompts, quickPromptBlanks } from './quick-prompts'

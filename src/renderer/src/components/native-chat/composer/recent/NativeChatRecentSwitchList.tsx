@@ -3,10 +3,11 @@ import { X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
-import { getWorktreeStatusLabel, type WorktreeStatus } from '@/lib/worktree-status'
+import { cn } from '@/lib/class-names'
+import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
+import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
 import { jumpToWorktreeFromSidebar } from '@/lib/workspace/activation/worktree-jump-navigation'
-import { selectWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
+import { selectWorktreeActivityStatus } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-status'
 import { buildRecentSwitchRows, type RecentSwitchRow } from './recent-switch-rows'
 import { useCurrentRowGitStatus } from './use-current-row-git-status'
 import { NativeChatQuickPromptsMenu } from '../quick-prompts/NativeChatQuickPromptsMenu'
@@ -194,11 +195,7 @@ export function useRecentSwitchRows(count: number): {
   )
   const recentStatuses = useAppStore(
     useShallow((state) => {
-      const byId = selectWorktreeActivityStatuses(
-        state,
-        recent.map((row) => row.worktree.id)
-      )
-      return recent.map((row) => byId.get(row.worktree.id) ?? 'inactive')
+      return recent.map((row) => selectWorktreeActivityStatus(state, row.worktree.id))
     })
   )
   return { current: current ?? null, recent, recentStatuses }

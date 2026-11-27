@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import type { QuickPrompt } from '../../../../../../shared/leniu-workspace-settings'
 import { DEFAULT_QUICK_PROMPTS, groupQuickPrompts } from './quick-prompts'
 

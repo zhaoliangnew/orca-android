@@ -12,12 +12,12 @@ import {
 type Raw = Record<string, unknown>
 const SCAN_CONCURRENCY = 16
 
-export function yunxiaoStatus(): YunxiaoConnectionStatus {
+export async function yunxiaoStatus(): Promise<YunxiaoConnectionStatus> {
   const state = readYunxiaoState()
   let connected = false
   let error: string | undefined
   try {
-    connected = Boolean(readYunxiaoToken()) && Boolean(state.organizationId)
+    connected = Boolean(await readYunxiaoToken()) && Boolean(state.organizationId)
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause)
   }
@@ -62,7 +62,7 @@ export async function yunxiaoConnect(
   return yunxiaoStatus()
 }
 
-export function yunxiaoDisconnect(): YunxiaoConnectionStatus {
+export function yunxiaoDisconnect(): Promise<YunxiaoConnectionStatus> {
   clearYunxiaoConnection()
   return yunxiaoStatus()
 }

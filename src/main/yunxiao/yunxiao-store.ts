@@ -61,7 +61,7 @@ export function updateYunxiaoState(update: (state: YunxiaoState) => YunxiaoState
   return next
 }
 
-export function readYunxiaoToken(): string | null {
+export function readYunxiaoToken(): Promise<string | null> {
   return tokenCache.read(TOKEN_ID)
 }
 

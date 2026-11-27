@@ -2,3 +2,12 @@
 .leniu-tool-text {
   font-size: 11px;
 }
+
+/* leniu: Android Dev's blue send/stop button. */
+[data-leniu-primary]:not(:disabled) {
+  background-color: var(--color-blue-600);
+  color: #fff;
+}
+[data-leniu-primary]:not(:disabled):hover {
+  background-color: var(--color-blue-500);
+}

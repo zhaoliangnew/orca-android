@@ -3,8 +3,8 @@ import { LayoutGrid } from 'lucide-react'
 import * as HoverCardPrimitive from 'radix-ui/hover-card'
 import { HoverCard, HoverCardContent } from '@/components/ui/hover-card'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
-import type { ProjectGroup } from '../../../../shared/project-group-types'
+import { cn } from '@/lib/class-names'
+import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import {
   handleRepoHeaderActionPointerDown,
   stopRepoHeaderKeyboardToggle
