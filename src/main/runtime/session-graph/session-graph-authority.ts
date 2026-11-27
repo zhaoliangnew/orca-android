@@ -250,7 +250,17 @@ export abstract class OrcaRuntimeWithTransitionGraphReloadToTerminalState extend
       }
       return folderWorkspaceKey(rows[0].id)
     }
-    return (await this.resolveWorkspaceSelector(selector)).id
+    try {
+      return (await this.resolveWorkspaceSelector(selector)).id
+    } catch (error) {
+      // leniu: a pane in a workspace that lives on a paired Orca server still drives this Mac's
+      // adb devices, but this runtime does not know that workspace. The id only keys the pane's
+      // device session, so keep it as-is instead of failing with selector_not_found.
+      if (error instanceof Error && error.message === 'selector_not_found' && key) {
+        return key
+      }
+      throw error
+    }
   }
 
   protected resolveBrowserWorkspace(selector: string): Promise<ResolvedWorktree> {
