@@ -52,7 +52,8 @@ function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        'h-7 rounded-md border px-2.5 text-xs transition-colors',
+        // Fixed height for every chip: week chips stack their dates under the label, so widths never shift.
+        'flex h-9 flex-col items-center justify-center rounded-md border px-2.5 text-xs leading-tight transition-colors',
         active
           ? 'border-foreground/40 bg-muted/70 text-foreground'
           : 'border-border/40 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -124,7 +125,10 @@ function filterYunxiaoItems(
 function WeekRangeHint({ filter }: { filter: PanelFilter }) {
   const [week] = useState(() => weekOf(filter))
   return week ? (
-    <span className="ml-1 text-muted-foreground" title="周一到周日，按北京时间">
+    <span
+      className="text-[10px] leading-tight text-muted-foreground"
+      title="周一到周日，按北京时间"
+    >
       {week.start.slice(5)}~{week.end.slice(5)}
     </span>
   ) : null
@@ -257,7 +261,7 @@ export function YunxiaoPanel() {
             setProjectId(event.target.value || null)
             setPage(1)
           }}
-          className="h-7 max-w-48 rounded-md border border-border/40 bg-transparent px-2 text-xs text-muted-foreground"
+          className="h-9 max-w-48 rounded-md border border-border/40 bg-transparent px-2 text-xs text-muted-foreground"
         >
           <option value="">全部项目（{projects.length}）</option>
           {projects.map((project) => (
@@ -275,7 +279,7 @@ export function YunxiaoPanel() {
               setKeyword(event.target.value)
               setPage(1)
             }}
-            className="h-7 w-48 pl-7 text-xs"
+            className="h-9 w-48 pl-7 text-xs"
           />
         </div>
         <div className="ml-auto flex items-center gap-1">
