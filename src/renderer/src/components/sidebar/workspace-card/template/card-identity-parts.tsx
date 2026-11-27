@@ -22,6 +22,7 @@ import { WorktreeCardSshHostControl } from '../host/WorktreeCardSshHostControl'
 import { WorktreeHostContextBadge } from '../host/WorktreeHostContextBadge'
 import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename'
 import { WorktreeKindTag } from '../identity/WorktreeKindTag'
+import { WorktreeHostNameTag } from '../identity/WorktreeHostNameTag'
 import { YunxiaoWorkspaceBadge } from '@/components/yunxiao/YunxiaoWorkspaceBadge'
 import {
   useWorktreeCardRolledUpUnread,
@@ -44,11 +45,13 @@ function CardTitle({
 }): React.JSX.Element {
   const { affiliateListMode, worktree } = card
   const kindTag = card.isFolder ? null : <WorktreeKindTag isMain={worktree.isMainWorktree} />
+  const hostName = card.runtimeHostLabel || (card.repo?.connectionId ? card.sshTargetLabel : null)
   // Bold and the unread dot are one signal: any unread the card speaks for, its own or a hidden one.
   const rolledUpUnread = useWorktreeCardRolledUpUnread()
   return (
     <>
       {kindTag}
+      <WorktreeHostNameTag label={hostName} />
       <WorktreeTitleInlineRename
         displayName={card.visibleCardTitle}
         disabled={card.isDeleting || affiliateListMode}
