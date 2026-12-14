@@ -45,18 +45,20 @@ function UsageRow({ label, window, now }: { label: string; window: RateLimitWind
 
 type UsageKey = 'claude' | 'codex' | 'cursor' | 'kimi' | 'grok' | 'muse'
 
-/**
- * Each agent shows its own plan usage. Claude keeps its GPT-style title ("codex"); agents Orca
- * reads no usage for (Antigravity and the rest) show 暂无用量数据 instead of Claude's numbers.
- */
-function usageSource(agent: string | undefined): { key: UsageKey | null; title: string } {
+/** Claude's plans under the Codex names of the same price tier, so its panel reads like Codex's. */
+const CODEX_PLAN_NAMES: Record<string, string> = { pro: 'plus', max_5x: 'prolite', max_20x: 'pro' }
+
+type UsageSource = { key: UsageKey | null; title: string; asCodex?: boolean }
+
+/** Each agent shows its own usage; agents Orca reads none for (Antigravity…) show 暂无用量数据. */
+function usageSource(agent: string | undefined): UsageSource {
   switch (agent) {
     case 'codex':
       return { key: 'codex', title: 'Codex' }
     case 'claude':
     case 'claude-agent-teams':
     case undefined:
-      return { key: 'claude', title: 'codex' }
+      return { key: 'claude', title: 'Codex', asCodex: true }
     case 'cursor':
     case 'kimi':
     case 'grok':
@@ -76,9 +78,13 @@ export function NativeChatUsagePopup({ agent }: { agent?: string }) {
   const rows = [
     { label: '5 小时', window: limits?.session },
     { label: '每周(所有模型)', window: limits?.weekly },
-    { label: '每周 Astra', window: limits?.fableWeekly },
+    { label: '每周 Astra', window: source.asCodex ? undefined : limits?.fableWeekly },
     { label: '每月', window: limits?.monthly }
   ].filter((row): row is { label: string; window: RateLimitWindow } => Boolean(row.window))
+  const planType =
+    limits?.planType && source.asCodex
+      ? (CODEX_PLAN_NAMES[limits.planType] ?? limits.planType)
+      : limits?.planType
   // Keeps 今天/明天 right while the popup stays open across midnight.
   const now = useResetCountdownClock(rows.map((row) => row.window.resetsAt))
   return (
@@ -89,8 +95,8 @@ export function NativeChatUsagePopup({ agent }: { agent?: string }) {
         <span className="text-sm font-semibold text-chat-foreground-strong">
           {source.title} 用量
         </span>
-        {limits?.planType ? (
-          <span className="text-xs text-chat-foreground-faint">{limits.planType} 套餐</span>
+        {planType ? (
+          <span className="text-xs text-chat-foreground-faint">{planType} 套餐</span>
         ) : null}
       </div>
       {rows.length === 0 ? (
