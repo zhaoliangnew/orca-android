@@ -43,10 +43,36 @@ function UsageRow({ label, window, now }: { label: string; window: RateLimitWind
   )
 }
 
+type UsageKey = 'claude' | 'codex' | 'cursor' | 'kimi' | 'grok' | 'muse'
+
+/**
+ * Each agent shows its own plan usage. Claude keeps its GPT-style title ("codex"); agents Orca
+ * reads no usage for (Antigravity and the rest) show 暂无用量数据 instead of Claude's numbers.
+ */
+function usageSource(agent: string | undefined): { key: UsageKey | null; title: string } {
+  switch (agent) {
+    case 'codex':
+      return { key: 'codex', title: 'Codex' }
+    case 'claude':
+    case 'claude-agent-teams':
+    case undefined:
+      return { key: 'claude', title: 'codex' }
+    case 'cursor':
+    case 'kimi':
+    case 'grok':
+    case 'muse':
+      return { key: agent, title: agent[0].toUpperCase() + agent.slice(1) }
+    case 'antigravity':
+      return { key: null, title: 'Antigravity' }
+    default:
+      return { key: null, title: agent[0].toUpperCase() + agent.slice(1) }
+  }
+}
+
 /** leniu: the 用量 popup of the composer bar, laid out like Android Dev's usage panel. */
 export function NativeChatUsagePopup({ agent }: { agent?: string }) {
-  const codex = agent === 'codex'
-  const limits = useAppStore((s) => (codex ? s.rateLimits.codex : s.rateLimits.claude))
+  const source = usageSource(agent)
+  const limits = useAppStore((s) => (source.key ? s.rateLimits[source.key] : null))
   const rows = [
     { label: '5 小时', window: limits?.session },
     { label: '每周(所有模型)', window: limits?.weekly },
@@ -61,7 +87,7 @@ export function NativeChatUsagePopup({ agent }: { agent?: string }) {
     >
       <div className="flex items-baseline justify-between">
         <span className="text-sm font-semibold text-chat-foreground-strong">
-          {codex ? 'Codex' : 'codex'} 用量
+          {source.title} 用量
         </span>
         {limits?.planType ? (
           <span className="text-xs text-chat-foreground-faint">{limits.planType} 套餐</span>
