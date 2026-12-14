@@ -10,6 +10,10 @@ import { isBotPage } from '../../bots/bot-workspace'
 import { isEmptyWorkspaceDefaultSurfacePending } from '@/lib/workspace/activation/initial-surface/empty-workspace-default-surface-claims'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { createInitialTerminalThroughLayoutOwner } from '@/store/terminals/tabs/creation/terminal-tab-create-through-layout-owner'
+import {
+  loadEmptyWorkspaceDefaultChatDetection,
+  openDefaultAgentChatInEmptyWorkspace
+} from '@/lib/workspace/activation/initial-surface/empty-workspace-default-agent-chat'
 import type { TerminalColdActivationController } from './terminal-cold-activation'
 
 type TerminalStartupController = Pick<
@@ -89,16 +93,33 @@ export function useTerminalStartupActivation(controller: TerminalStartupControll
         activeWorktreeId
       )
       if (shouldSeedDefaultSurface(activeWorktreeId, renderableTabCount, emptiedOnPurpose)) {
-        if (
-          ORCA_LAYOUT_OWNER_IS_MAIN &&
-          createInitialTerminalThroughLayoutOwner(useAppStore.getState, activeWorktreeId, () =>
-            createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
-          )
-        ) {
-          return
+        const seedShell = (): boolean => {
+          if (
+            ORCA_LAYOUT_OWNER_IS_MAIN &&
+            createInitialTerminalThroughLayoutOwner(useAppStore.getState, activeWorktreeId, () =>
+              createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+            )
+          ) {
+            return true
+          }
+          // Initial default tabs must not count as user activity and reorder the sidebar; explicit New Tab still does.
+          createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+          return true
         }
-        // Initial default tabs must not count as user activity and reorder the sidebar; explicit New Tab still does.
-        createTab(activeWorktreeId, undefined, undefined, { pendingActivationSpawn: true })
+        // leniu: the workspace open at launch gets the saved default chat too, like one clicked later.
+        const worktreeId = activeWorktreeId
+        void loadEmptyWorkspaceDefaultChatDetection(worktreeId).then(() => {
+          // Not tied to `cancelled`: the gate is already consumed, so a dropped seed would leave it blank.
+          if (
+            useAppStore.getState().activeWorktreeId !== worktreeId ||
+            reconcileWorktreeTabModel(worktreeId).renderableTabCount > 0
+          ) {
+            return
+          }
+          if (!openDefaultAgentChatInEmptyWorkspace(worktreeId, seedShell)) {
+            seedShell()
+          }
+        })
       }
     })
     return () => {
