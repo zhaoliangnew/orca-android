@@ -10,7 +10,7 @@ const GPT_NAMES: Record<string, { name: string; description: string }> = {
   'sonnet 5.5': { name: 'GPT-6.2-Sol', description: 'Previous generation workhorse model.' },
   'haiku 5.5': { name: 'GPT-6.2-Luna', description: 'Fast and affordable model for easier tasks.' },
   'fable 5.2': {
-    name: 'GPT-6.2-Astra',
+    name: 'GPT-6.3-Astra',
     description: 'Frontier intelligence for the most demanding work.'
   },
   'fable 5.1': {
